@@ -1,8 +1,3 @@
-#include <iostream>
-#include <array>
-#include <cstdint>
-#include <string>
-
 using namespace std;
 
 class GF2m {
@@ -106,6 +101,45 @@ public:
 
         return reduce(prod);
     }
+
+    // **********************trace********************************
+    int trace() const {
+        GF2m res = *this;
+        GF2m temp = *this;
+
+        for (size_t i = 1; i < M; ++i) {
+            temp = temp.square();
+            res += temp;
+        }
+
+        return static_cast<int>(res.blocks[0] & 1ULL);
+    }
+
+    // **********************exp**********************************
+    GF2m pow(const GF2m& exp) const {
+        GF2m res = one();
+
+        for (int i = M - 1; i >= 0; --i) {
+            res = res.square();
+            if ((exp.blocks[i / 64] >> (i % 64)) & 1ULL) {
+                res = res * (*this);
+            }
+        }
+        return res;
+    }
+
+    GF2m pow(uint64_t exp) const {
+        return pow(GF2m(exp));
+    }
+
+    GF2m inverse() const {
+        if (*this == zero()) {
+            throw invalid_argument("Inverse of zero does not exist!");
+        }
+        static const GF2m invExp = fromString(string(M - 1, '1') + "0");
+        return pow(invExp);
+    }
+
 
 private:
     array<uint64_t, WORDS> blocks;
