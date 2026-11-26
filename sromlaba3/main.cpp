@@ -74,7 +74,7 @@ public:
 
         for (int i = M - 1; i >= 0; --i) {
             uint64_t bit = (blocks[i / 64] >> (i % 64)) & 1ULL;
-        r   es.push_back(bit ? '1' : '0');
+            res.push_back(bit ? '1' : '0');
         }
         return res;
     }
@@ -93,7 +93,19 @@ public:
         return res;
     }
 
+    // **********************square*******************************
+    GF2m square() const {
+        array<uint64_t, 9> prod{};
 
+        for (size_t i = 0; i < M; ++i) {
+            if ((blocks[i / 64] >> (i % 64)) & 1ULL) {
+                size_t pos = 2 * i;
+                prod[pos / 64] |= (1ULL << (pos % 64));
+            }
+        }
+
+        return reduce(prod);
+    }
 
 private:
     array<uint64_t, WORDS> blocks;
@@ -116,6 +128,24 @@ private:
         }
     }
 
+    // **********************reduce*******************************
+    static GF2m reduce(array<uint64_t, 9>& prod) {
+        for (int i = 2 * M - 2; i >= static_cast<int>(M); --i) {
+            if ((prod[i / 64] >> (i % 64)) & 1ULL) {
+                int shift = i - M;
 
+                prod[i / 64] ^= (1ULL << (i % 64));
+                prod[(shift + 26) / 64] ^= (1ULL << ((shift + 26) % 64));
+                prod[(shift + 9) / 64]  ^= (1ULL << ((shift + 9) % 64));
+                prod[(shift + 1) / 64]  ^= (1ULL << ((shift + 1) % 64));
+                prod[shift / 64]        ^= (1ULL << (shift % 64));
+            }
+        }
 
+        GF2m res;
+        for (size_t i = 0; i < WORDS; ++i) {
+            res.blocks[i] = prod[i];
+        }
+        return res;
+    }
 };
