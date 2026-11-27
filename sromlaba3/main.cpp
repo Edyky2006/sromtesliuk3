@@ -309,6 +309,7 @@ void testTrace() {
     check("Tr(1) == 1", GF2m::one().trace() == 1);
     check("Tr(s1 + s2) == Tr(s1) ^ Tr(s2)", (s1 + s2).trace() == (s1.trace() ^ s2.trace()));
     check("Tr(s1^2) == Tr(s1)", s1.square().trace() == s1.trace());
+    cout << "Tr(s1) = " << s1.trace() << "\n";
     cout << "\n";
 }
 
@@ -433,6 +434,8 @@ void testForTestL2() {
     cout << "A^2    = " << a.square().toHex() << "\n";
     cout << "A^(-1) = " << a.inverse().toHex() << "\n";
     cout << "A^N    = " << a.pow(n).toHex() << "\n\n";
+    cout << "Tr(A) = " << a.trace() << "\n";
+
 }
 
 int main() {
